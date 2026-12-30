@@ -84,42 +84,29 @@ Tools and Integration
 
 Project Structure
 
+
+## Project Structure
+
+
 candor/
-│
 ├── backend/
 │   ├── src/
 │   │   ├── main/
-│   │   │   ├── java/
-│   │   │   └── resources/
 │   │   └── test/
 │   └── pom.xml
-│
 ├── frontend/
 │   ├── src/
 │   ├── public/
 │   ├── package.json
 │   └── vite.config.ts
-│
 ├── .github/
 │   └── workflows/
 │       └── ci-cd.yml
-│
 ├── docker-compose.yml
 ├── DEPLOYMENT.md
 └── README.md
 
-Getting Started
 
-Prerequisites
-
-Make sure you have the following installed:
-
-- Java 25
-- Maven
-- Node.js and npm
-- PostgreSQL
-- Git
-- Docker Desktop (optional, for containerized setup)
 
 Clone the Repository
 
