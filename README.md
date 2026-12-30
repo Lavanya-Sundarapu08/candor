@@ -1,173 +1,275 @@
-# Candor — Code Review Honesty Tracker
+Candor – Code Review Intelligence & Risk Analytics Platform
 
-[![Candor CI/CD](https://github.com/Lavanya-Sundarapu08/candor/actions/workflows/ci-cd.yml/badge.svg?branch=main)](https://github.com/Lavanya-Sundarapu08/candor/actions/workflows/ci-cd.yml)
+Candor is a full-stack web application designed to analyze GitHub pull requests and evaluate code review quality. It helps development teams identify superficial reviews, understand reviewer activity, and detect potential post-merge issues through automated analysis.
 
-An "LGTM" approval comment is treated as proof a pull request was reviewed carefully — but it
-often isn't. Candor pulls a repository's merged pull requests from GitHub, classifies each
-review comment as **substantive** or **superficial**, and checks whether the same files showed
-**follow-up fix activity** soon after merge. That combination — a superficial approval followed
-by a fix — is the signal the tool exists to surface, framed as a signal worth investigating, not
-a verdict.
+Candor integrates with the GitHub REST API to retrieve merged pull requests, review comments, changed files, and commit history. Using rule-based classification and post-merge change correlation, it identifies review patterns and highlights potential risks in the code review process.
 
-## How it works (4 steps, each explainable in one sentence)
+The platform presents these findings through interactive dashboards, reviewer insights, analytics, and evidence-based reports.
 
-1. **Fetch** — pull merged PRs, their review comments, changed files, and follow-up commit
-   history from the GitHub REST API. Detects and clearly reports rate-limit/error responses
-   from GitHub instead of crashing on them.
-2. **Classify** — a short review comment, or a longer one that's mostly generic approval
-   phrases ("LGTM", "looks good", "approved") strung together, is superficial; anything else is
-   substantive. Rule-based, no ML, with a plain-language reason attached to every classification.
-3. **Correlate** — for each file a PR touched, look at commits in the next 14 days; if any
-   commit message contains a fix-related keyword, the PR is flagged with follow-up fix evidence
-   (which file, which keyword, how long after merge).
-4. **Report** — review coverage (never confusing "no review" with "good review"), an aggregated
-   summary with correct N/A-vs-0% handling, cross-tab analytics, and a per-PR evidence panel
-   separating Observed facts / Classification / Signal.
+Key Features
 
-## Features
+- GitHub Repository Analysis: Analyze public GitHub repositories and retrieve pull request information.
+- Pull Request Analysis: Examine merged pull requests, review comments, changed files, and commit history.
+- Review Comment Classification: Classify review comments as substantive or superficial using rule-based logic.
+- Classification Explanations: Provide plain-language reasons for each review comment classification.
+- Post-Merge Fix Detection: Identify potential follow-up fixes by correlating changed files with subsequent commits within 14 days after merging.
+- Reviewer Insights: Analyze substantive and superficial review patterns for individual reviewers.
+- Evidence-Based Reports: Display observed facts, review classifications, and follow-up signals separately.
+- Review Analytics: Visualize review coverage, review composition, trends, and repeated-file hotspots.
+- Analysis History: Access previously performed repository analyses.
+- Interactive Dashboard: Explore repository analysis results through an interactive interface.
+- JWT Authentication: Support user registration, login, and user-specific saved analysis history.
+- Light/Dark Theme: Switch between light and dark dashboard themes.
 
-- **Analysis dashboard** — summary stats and a per-PR log, framed as signals rather than verdicts.
-- **"Why?" explanations** — every review classification comes with a plain-language reason.
-- **Evidence panel & timeline** — expand any PR to see Observed facts, Classification, and Signal
-  correlation kept clearly separate, plus a review timeline (opened, reviewed, merged, follow-up).
-- **"Would you trust this approval?"** — the top follow-up-signal PRs get a detailed evidence
-  card with a "WORTH INVESTIGATING" verdict and an explicit correlation-does-not-imply-causation caveat.
-- **Reviewer signals** — substantive/superficial counts and follow-up-fix-signal counts per
-  reviewer, deliberately not framed as a ranking of people.
-- **Analytics / Patterns** — review coverage over time, review composition, follow-up fix rate by
-  review state, time-to-first-fix stats, and repeated-file hotspots — all real, no fabricated data.
-- **Correct N/A handling throughout** — 0% means "evaluated, found none"; N/A means "not enough
-  data to evaluate." The two are never confused.
-- **Trend chart** — a hand-rolled SVG bar chart showing superficial review rate by month.
-- **Saved history** — a second tab that reads back cached results via `/api/history`.
-- **Light/dark theme** with a toggle.
-- **JWT authentication** — register/login, with saved analyses scoped per-user.
-- **Async analysis pipeline (Apache Kafka)** — "Run Analysis" submits a job to Kafka and returns immediately; a `@KafkaListener` consumer does the actual GitHub fetch/classify/correlate work off the request thread. The original synchronous `/api/analyze` endpoint still works unchanged.
-- **AI Interpretation (Spring AI + DeepSeek via Ollama)** — opt-in, per-PR button that sends only the same structured evidence already shown in the UI to a local LLM, and returns a plain-language interpretation — never additional "evidence," always clearly labeled and kept separate from the deterministic Observed/Classified/Signal panel.
+How It Works
 
-## Project structure
+Candor follows a four-step analysis process:
 
-```
+1. Fetch
+
+Connects to the GitHub REST API to retrieve merged pull requests, review comments, changed files, and commit history.
+
+2. Classify
+
+Analyzes review comments using predefined rules and classifies them as:
+
+- Superficial: Generic approval comments such as "LGTM", "Looks Good", or "Approved".
+- Substantive: Comments containing meaningful feedback, suggestions, or technical observations.
+
+Each classification includes a plain-language explanation.
+
+3. Correlate
+
+Examines commits made within 14 days after a pull request is merged. It checks whether the same files were modified in subsequent commits containing fix-related keywords.
+
+This identifies potential follow-up fix signals that may deserve further investigation.
+
+4. Report
+
+Presents the analysis through dashboards, reviewer insights, analytics, timelines, and evidence panels.
+
+The results distinguish observed facts, classification outcomes, and potential follow-up signals rather than treating correlations as proof.
+
+Technology Stack
+
+Backend
+
+- Java 25
+- Spring Boot 3
+- Spring Data JPA
+- Spring Security
+- REST APIs
+- Maven
+
+Frontend
+
+- React 18
+- TypeScript
+- Vite
+- HTML
+- CSS
+- Lucide React
+
+Database
+
+- PostgreSQL
+
+Tools and Integration
+
+- GitHub REST API
+- Docker
+- Docker Compose
+- GitHub Actions
+- JWT Authentication
+
+Project Structure
+
 candor/
-├── backend/    Spring Boot 3 (Java 21) - REST API, GitHub client, classification & correlation logic
-├── frontend/   React + TypeScript (Vite) - dashboard, analytics, evidence UI
-├── .github/workflows/ci-cd.yml   Test-gated CI/CD pipeline
-├── docker-compose.yml            Local dev: Postgres + backend + frontend together
-└── DEPLOYMENT.md                 AWS deployment guide (RDS, Elastic Beanstalk, S3+CloudFront)
-```
+│
+├── backend/
+│   ├── src/
+│   │   ├── main/
+│   │   │   ├── java/
+│   │   │   └── resources/
+│   │   └── test/
+│   └── pom.xml
+│
+├── frontend/
+│   ├── src/
+│   ├── public/
+│   ├── package.json
+│   └── vite.config.ts
+│
+├── .github/
+│   └── workflows/
+│       └── ci-cd.yml
+│
+├── docker-compose.yml
+├── DEPLOYMENT.md
+└── README.md
 
-## Running it
+Getting Started
 
-### Option A: Docker Compose (fastest way to try the whole stack)
+Prerequisites
 
-```bash
+Make sure you have the following installed:
+
+- Java 25
+- Maven
+- Node.js and npm
+- PostgreSQL
+- Git
+- Docker Desktop (optional, for containerized setup)
+
+Clone the Repository
+
+git clone https://github.com/Lavanya-Sundarapu08/candor.git
+
+cd candor
+
+Running the Application
+
+Option 1: Using Docker Compose
+
+Run the following command from the project root:
+
 docker compose up --build
-```
 
-Starts PostgreSQL, Kafka (single-node KRaft mode), the backend (localhost:8080), and the
-frontend (localhost:3000) together, with everything wired via environment variables.
+This starts the services defined in the Docker Compose configuration.
 
-**AI Interpretation needs one extra manual step**, since Ollama isn't containerized here:
-install [Ollama](https://ollama.com) on your machine, then run:
+The application services are available at:
 
-```bash
-ollama pull deepseek-r1
-ollama serve
-```
+- Backend: http://localhost:8080
+- Frontend: http://localhost:3000
 
-The backend reaches it at `http://host.docker.internal:11434` automatically in Docker Compose.
-Everything else (auth, the async Kafka pipeline, all analysis features) works without this step -
-the "Generate AI Interpretation" button just shows a clear error until Ollama is running.
+Note: The current Docker Compose configuration also contains a Kafka service. The Kafka-based analysis pipeline is not described as an implemented application feature in this version of the README.
 
-### Option B: Run backend and frontend separately (for active development)
+Option 2: Running Backend and Frontend Separately
 
-Also requires PostgreSQL and a local Kafka broker running (`docker compose up postgres kafka` is
-an easy way to get both without starting the backend/frontend containers too).
+Backend Setup
 
-#### Backend
+First, create a PostgreSQL database:
 
-Create the database once:
-
-```sql
 CREATE DATABASE candor;
-```
 
-By default it connects as postgres/postgres on localhost:5432 - update
-backend/src/main/resources/application.properties if yours differs.
+Configure your database connection in:
 
-```bash
+backend/src/main/resources/application.properties
+
+Navigate to the backend directory:
+
 cd backend
+
+Run the Spring Boot application:
+
 mvn spring-boot:run
-```
 
-Runs on http://localhost:8080. Tables are created automatically on first run.
+The backend runs at:
 
-#### Frontend
+http://localhost:8080
 
-```bash
+Frontend Setup
+
+Open another terminal and navigate to the frontend directory:
+
 cd frontend
+
+Install dependencies:
+
 npm install
+
+Start the development server:
+
 npm run dev
-```
 
-Runs on http://localhost:5173. (Under Docker Compose, it's served on http://localhost:3000 instead.)
+The frontend runs at:
 
-### Using it
+http://localhost:5173
 
-Enter any public GitHub owner and repo (e.g. spring-projects / spring-boot) and click
-**Run analysis**. Public repos work without a token, limited to GitHub's 60 requests/hour
-anonymous rate limit. Add a personal access token in the form to raise that limit; it's sent
-only with the outgoing request and never stored.
+Using Candor
 
-## Testing
+1. Open the Candor application.
+2. Enter a public GitHub repository owner and repository name.
+3. Provide a GitHub Personal Access Token if required to increase the API rate limit.
+4. Click Run Analysis.
+5. Candor retrieves the repository's merged pull requests and related review information.
+6. The application classifies review comments and identifies potential post-merge fix signals.
+7. Explore the dashboard, reviewer insights, analytics, timelines, and evidence panels.
 
-```bash
+Public repositories can be analyzed without a token, subject to GitHub's anonymous API rate limits.
+
+Analysis Methodology
+
+Candor uses rule-based classification rather than machine learning.
+
+The classification considers comment length and predefined generic approval phrases to distinguish superficial feedback from substantive review comments.
+
+For follow-up fix detection, the application examines subsequent commit messages and changed files within a 14-day period after merging.
+
+Important: These results are indicators for investigation, not definitive judgments about reviewer performance or proof that a review missed a defect.
+
+Testing
+
+To run backend tests:
+
 cd backend
 mvn test
-```
 
-CommentClassifierTest covers superficial phrases, substantive feedback, the case that
-specifically requires keyword matching (not just length), and null/blank comments. Plain unit
-tests - CommentClassifier has no external dependencies, so no Spring context or mocking is needed.
+The project includes unit tests for the comment classification logic, covering:
 
-## Docker
+- Generic approval phrases.
+- Substantive review feedback.
+- Keyword-based classification.
+- Null and blank comments.
 
-```bash
+Docker Setup
+
+Build and start the configured application services:
+
 docker compose up --build
-```
 
-Builds and runs all three services together. See docker-compose.yml, backend/Dockerfile,
-and frontend/Dockerfile.
+To stop the services:
 
-## CI/CD
+docker compose down
 
-.github/workflows/ci-cd.yml runs on every push/PR to main: tests, then backend build, then
-frontend build, then deploy (only on main, only if tests and both builds passed). The deploy
-job is a working template that needs AWS secrets configured - see DEPLOYMENT.md.
+To stop the services and remove the database volume:
 
-## Deployment
+docker compose down -v
 
-See DEPLOYMENT.md for the full AWS setup.
+Warning: The last command deletes the persisted local database data.
 
-## API
+CI/CD
 
-| Method | Path | Description |
-|---|---|---|
-| POST | /api/analyze | Runs a fresh analysis: { owner, repo, token?, limit } -> summary + per-PR results with evidence |
-| GET | /api/history?owner=&repo= | Returns cached results from a previous analysis |
-| GET | /api/health | Health check |
+Candor includes a GitHub Actions workflow located at:
 
-## Talking about this in an interview
+.github/workflows/ci-cd.yml
 
-"I noticed that in most teams, a PR approval comment like 'LGTM' doesn't tell you whether the
-review was actually rigorous. I built Candor to pull PR and commit history from the GitHub
-API, classify review comments as superficial or substantive using length and keyword rules,
-and check whether the same files showed follow-up fix activity within two weeks of merge.
-Everything is framed as a signal worth investigating, never as proof - the UI explicitly
-separates observed facts from classification from correlation, and distinguishes '0% -
-evaluated and found none' from 'N/A - not enough data to evaluate' throughout."
+The workflow is configured to perform:
 
-One honest limitation worth knowing going in: the keyword-based classifier and fix-detector are
-heuristics, not ground truth - a long comment isn't always a good one, and a "fix" commit isn't
-always related to the reviewed change. That's a reasonable trade-off to name if asked, not a
-flaw to hide.
+- Backend testing.
+- Backend build.
+- Frontend build.
+- Deployment workflow.
+
+The AWS deployment job requires appropriate AWS credentials and secrets to be configured. Refer to "DEPLOYMENT.md" for deployment instructions.
+
+API Endpoints
+
+Method| Endpoint| Description
+POST| "/api/analyze"| Analyzes a GitHub repository
+GET| "/api/history"| Retrieves previously saved analysis results
+GET| "/api/health"| Checks backend health
+
+Future Enhancements
+
+- Asynchronous Processing: Integrate Apache Kafka for background pull request analysis.
+- AI-Powered Interpretation: Integrate Spring AI and Ollama with DeepSeek to generate natural-language explanations of review evidence.
+- Advanced Review Analysis: Improve classification accuracy and review quality evaluation.
+- Enhanced Risk Detection: Introduce more advanced methods to identify potential code review risks.
+- Improved Analytics: Expand reviewer insights and repository-level reporting.
+
+Project Goal
+
+The goal of Candor is to improve transparency in the software code review process by identifying review patterns, highlighting potential risks, and providing meaningful insights based on GitHub activity.
+
+Candor aims to help development teams understand code review quality, identify potentially overlooked issues, and encourage more effective and meaningful code reviews.
