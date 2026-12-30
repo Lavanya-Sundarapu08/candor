@@ -88,6 +88,10 @@ Project Structure
 ## Project Structure
 
 
+
+## Project Structure
+
+```text
 candor/
 ├── backend/
 │   ├── src/
@@ -105,6 +109,8 @@ candor/
 ├── docker-compose.yml
 ├── DEPLOYMENT.md
 └── README.md
+```
+
 
 
 
